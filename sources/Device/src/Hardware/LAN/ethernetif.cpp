@@ -444,24 +444,23 @@ void ethernetif_set_link(struct netif *netif)
 {
     uint32_t regvalue = 0;
 
-    /* Read PHY_MISR*/
-    HAL_ETH_ReadPHYRegister(&EthHandle, PHY_MISR, &regvalue);
-
-    /* Check whether the link interrupt has occurred or not */
-    if ((regvalue & PHY_MISR_LINK_INTERRUPT) != (uint16_t)RESET)
+    /* Read the real-time link bit of BSR. The latched ISR link-interrupt bit is not
+       used: its enable is written to the wrong register in low_level_init, so the
+       flag may never latch and link changes would never be noticed */
+    if (HAL_ETH_ReadPHYRegister(&EthHandle, PHY_BSR, &regvalue) != HAL_OK)
     {
-        /* Read PHY_SR*/
-        HAL_ETH_ReadPHYRegister(&EthHandle, PHY_SR, &regvalue);
+        return;
+    }
 
-        /* Check whether the link is up or down*/
-        if ((regvalue & PHY_SR_LINK_STATUS) != (uint16_t)RESET)
-        {
-            netif_set_link_up(netif);
-        }
-        else
-        {
-            netif_set_link_down(netif);
-        }
+    /* netif_set_link_up/down are idempotent: the link callback (ethernetif_update_config)
+       fires only when the link flag actually changes */
+    if ((regvalue & PHY_BSR_LINKED_STATUS) != (uint16_t)RESET)
+    {
+        netif_set_link_up(netif);
+    }
+    else
+    {
+        netif_set_link_down(netif);
     }
 }
 

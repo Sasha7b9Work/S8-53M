@@ -447,6 +447,15 @@ void LAN::Init()
 
 void LAN::Update()
 {
+    // Опрос линка: подключение/отключение кабеля после старта
+    static uint timeLastLinkCheck = 0;
+
+    if (TIME_MS - timeLastLinkCheck >= 200)
+    {
+        timeLastLinkCheck = TIME_MS;
+        ethernetif_set_link(&gnetif);
+    }
+
     // Read a received packet from the Ethernet buffers and send it to the lwIP for handling
     ethernetif_input(&gnetif);
 
