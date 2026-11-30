@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git fetch *)",
+      "Bash(git status *)",
+      "Bash(git rev-list *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git config *)",
+      "Bash(git branch *)",
+      "Bash(bash commit.sh *)",
+      "Bash(cd * && git *)",
+      "Bash(python *)",
+      "Bash(cd * && python *)"
+    ],
+    "deny": [
+      "Read(./MODELS_WORKFLOW.md)",
+    
+      "Read(./bags/**)",
+      "Read(./doc/**)",
+
+      "Read(**/DebugConfig/**)",
+      "Read(**/generated/**)",
+      "Read(**/Listings/**)",
+      "Read(**/Listings-Debug/**)",
+      "Read(**/Objects/**)",
+      "Read(**/Objects-Debug/**)",
+      "Read(**/x64/**)",
+      "Read(**/x86/**)",
+      "Read(**/Win32/**)",
+      "Read(**/build/**)",
+      "Read(**/out/**)",
+      "Read(**/cmake-build-*/**)",
+      "Read(**/.vs/**)",
+      "Read(**/.vscode/**)",
+      "Read(**/.idea/**)",
+      "Read(**/wxWidgets/**)"
+    ]
+  }
+}
