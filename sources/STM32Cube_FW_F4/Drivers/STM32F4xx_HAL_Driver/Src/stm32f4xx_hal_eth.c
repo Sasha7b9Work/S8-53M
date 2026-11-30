@@ -345,28 +345,26 @@ HAL_StatusTypeDef HAL_ETH_Init(ETH_HandleTypeDef *heth)
     /* Get tick */
     tickstart = HAL_GetTick();
     
-    /* We wait for linked status */
-    do
+    /* Check the link once instead of waiting up to ETH_TIMEOUT_LINKED_STATE:
+       with no cable connected the old 5 s wait (retried once by the caller)
+       blocked the startup. When the link appears later, it is brought up by
+       the ethernetif_set_link() polling */
+    HAL_ETH_ReadPHYRegister(heth, PHY_BSR, &phyreg);
+
+    if ((phyreg & PHY_BSR_LINKED_STATUS) != PHY_BSR_LINKED_STATUS)
     {
-      HAL_ETH_ReadPHYRegister(heth, PHY_BSR, &phyreg);
-      
-      /* Check for the Timeout */
-      if((HAL_GetTick() - tickstart ) > ETH_TIMEOUT_LINKED_STATE)
-      {
-        /* In case of write timeout */
-        err = ETH_ERROR;
-      
-        /* Config MAC and DMA */
-        ETH_MACDMAConfig(heth, err);
-        
-        heth->State= HAL_ETH_STATE_READY;
-  
-        /* Process Unlocked */
-        __HAL_UNLOCK(heth);
-    
-        return HAL_TIMEOUT;
-      }
-    } while (((phyreg & PHY_BSR_LINKED_STATUS) != PHY_BSR_LINKED_STATUS));
+      err = ETH_ERROR;
+
+      /* Config MAC and DMA */
+      ETH_MACDMAConfig(heth, err);
+
+      heth->State= HAL_ETH_STATE_READY;
+
+      /* Process Unlocked */
+      __HAL_UNLOCK(heth);
+
+      return HAL_TIMEOUT;
+    }
 
     
     /* Enable Auto-Negotiation */
