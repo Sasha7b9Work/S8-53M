@@ -210,7 +210,7 @@ static const Settings defaultSettings =
         ColorScheme::WhiteLetters       // colorScheme
     },
     {
-        0x8b, 0x2e, 0xaf, 0x8f, 0x13, 0x00, // mac
+        0x8a, 0x2e, 0xaf, 0x8f, 0x13, 0x00, // mac
         192, 168, 1, 200,                   // ip
         7,
         255, 255, 255, 0,                   // netmask
@@ -234,6 +234,11 @@ void Settings::Load()
     if (!HAL_ROM::Settings::Load(this))
     {
         Reset();
+    }
+    else if ((eth.mac0 & 0x01) != 0)
+    {
+        eth.mac0 &= (uint8)~0x01;
+        Save();
     }
 
     RunAfterLoad();

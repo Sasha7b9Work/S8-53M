@@ -502,30 +502,28 @@ void ethernetif_update_config(struct netif *netif)
 
             } while (((regvalue & PHY_BSR_AUTONEGO_COMPLETE) != PHY_BSR_AUTONEGO_COMPLETE));
 
-            /* Read the result of the auto-negotiation */
-            HAL_ETH_ReadPHYRegister(&EthHandle, PHY_SR, &regvalue);
+            /* RTL8201BL: speed from reg25, duplex from ANAR/ANLPAR */
+            {
+                uint32_t anar = 0;
+                uint32_t anlpar = 0;
+                uint32_t test = 0;
 
-            /* Configure the MAC with the Duplex Mode fixed by the auto-negotiation process */
-            if ((regvalue & PHY_SR_DUPLEX_STATUS) != (uint32_t)RESET)
-            {
-                /* Set Ethernet duplex mode to Full-duplex following the auto-negotiation */
-                EthHandle.Init.DuplexMode = ETH_MODE_FULLDUPLEX;
-            }
-            else
-            {
-                /* Set Ethernet duplex mode to Half-duplex following the auto-negotiation */
-                EthHandle.Init.DuplexMode = ETH_MODE_HALFDUPLEX;
-            }
-            /* Configure the MAC with the speed fixed by the auto-negotiation process */
-            if (regvalue & PHY_SR_SPEED_STATUS)
-            {
-                /* Set Ethernet speed to 10M following the auto-negotiation */
-                EthHandle.Init.Speed = ETH_SPEED_10M;
-            }
-            else
-            {
-                /* Set Ethernet speed to 100M following the auto-negotiation */
-                EthHandle.Init.Speed = ETH_SPEED_100M;
+                HAL_ETH_ReadPHYRegister(&EthHandle, PHY_ANAR, &anar);
+                HAL_ETH_ReadPHYRegister(&EthHandle, PHY_ANLPAR, &anlpar);
+                HAL_ETH_ReadPHYRegister(&EthHandle, PHY_TEST, &test);
+
+                if (test & PHY_TEST_LINK100)
+                {
+                    EthHandle.Init.Speed = ETH_SPEED_100M;
+                    EthHandle.Init.DuplexMode = ((anar & anlpar & PHY_ANLPAR_100FD) != 0)
+                        ? ETH_MODE_FULLDUPLEX : ETH_MODE_HALFDUPLEX;
+                }
+                else if (test & PHY_TEST_LINK10)
+                {
+                    EthHandle.Init.Speed = ETH_SPEED_10M;
+                    EthHandle.Init.DuplexMode = ((anar & anlpar & PHY_ANLPAR_10FD) != 0)
+                        ? ETH_MODE_FULLDUPLEX : ETH_MODE_HALFDUPLEX;
+                }
             }
         }
         else /* AutoNegotiation Disable */

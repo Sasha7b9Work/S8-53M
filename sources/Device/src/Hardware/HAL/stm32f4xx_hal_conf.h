@@ -171,10 +171,13 @@
 #define PHY_BSR_LINKED_STATUS           ((uint16_t)0x0004)  /*!< Valid link established               */
 #define PHY_BSR_AUTONEGO_COMPLETE       ((uint16_t)0x0020)  /*!< Auto-Negotiation process completed   */
 
-#define PHY_SR                          ((uint16_t)0x10)    /*!< PHY status register Offset                      */ // Register 16 Nway Setup Register
-#define PHY_SR_LINK_STATUS              ((uint16_t)0x0001)  /*!< PHY Link mask                                   */
-#define PHY_SR_SPEED_STATUS             ((uint16_t)0x0002)  /*!< PHY Speed mask                                  */
-#define PHY_SR_DUPLEX_STATUS            ((uint16_t)0x0004)  /*!< PHY Duplex mask                                 */
+#define PHY_ANAR                        ((uint16_t)0x04)    /*!< Auto-Negotiation Advertisement Register         */
+#define PHY_ANLPAR                      ((uint16_t)0x05)    /*!< Auto-Negotiation Link Partner Ability Register  */
+#define PHY_ANLPAR_100FD                ((uint16_t)0x0100)  /*!< Link partner supports 100Base-TX full duplex    */
+#define PHY_ANLPAR_10FD                 ((uint16_t)0x0040)  /*!< Link partner supports 10Base-T full duplex      */
+#define PHY_TEST                        ((uint16_t)0x19)    /*!< RTL8201BL Test Register (register 25)           */
+#define PHY_TEST_LINK100                ((uint16_t)0x0001)  /*!< Link established in 100Base-TX                  */
+#define PHY_TEST_LINK10                 ((uint16_t)0x0002)  /*!< Link established in 10Base-T                    */
 
 #define PHY_MICR                        ((uint16_t)0x11)    /*!< MII Interrupt Item Register                  */    // 
 #define PHY_MICR_INT_OE                 ((uint16_t)0x0001)  /*!< PHY Enable output interrupt events              */

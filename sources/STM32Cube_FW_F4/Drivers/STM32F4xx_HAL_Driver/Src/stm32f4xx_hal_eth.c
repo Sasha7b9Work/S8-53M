@@ -410,43 +410,41 @@ HAL_StatusTypeDef HAL_ETH_Init(ETH_HandleTypeDef *heth)
       
     } while (((phyreg & PHY_BSR_AUTONEGO_COMPLETE) != PHY_BSR_AUTONEGO_COMPLETE));
     
-    /* Read the result of the auto-negotiation */
-    if((HAL_ETH_ReadPHYRegister(heth, PHY_SR, &phyreg)) != HAL_OK)
+    /* Read the result of the auto-negotiation (RTL8201BL) */
     {
-      /* In case of write timeout */
-      err = ETH_ERROR;
-      
-      /* Config MAC and DMA */
-      ETH_MACDMAConfig(heth, err);
-      
-      /* Set the ETH peripheral state to READY */
-      heth->State = HAL_ETH_STATE_READY;
-      
-      /* Return HAL_ERROR */
-      return HAL_ERROR;   
-    }
-    
-    /* Configure the MAC with the Duplex Mode fixed by the auto-negotiation process */
-    if((phyreg & PHY_SR_DUPLEX_STATUS) != (uint32_t)RESET)
-    {
-      /* Set Ethernet duplex mode to Full-duplex following the auto-negotiation */
-      (heth->Init).DuplexMode = ETH_MODE_FULLDUPLEX;  
-    }
-    else
-    {
-      /* Set Ethernet duplex mode to Half-duplex following the auto-negotiation */
-      (heth->Init).DuplexMode = ETH_MODE_HALFDUPLEX;           
-    }
-    /* Configure the MAC with the speed fixed by the auto-negotiation process */
-    if((phyreg & PHY_SR_SPEED_STATUS) == PHY_SR_SPEED_STATUS)
-    {  
-      /* Set Ethernet speed to 10M following the auto-negotiation */
-      (heth->Init).Speed = ETH_SPEED_10M; 
-    }
-    else
-    {   
-      /* Set Ethernet speed to 100M following the auto-negotiation */ 
-      (heth->Init).Speed = ETH_SPEED_100M;
+      uint32_t anar = 0U;
+      uint32_t anlpar = 0U;
+
+      if ((HAL_ETH_ReadPHYRegister(heth, PHY_ANAR, &anar) != HAL_OK) ||
+          (HAL_ETH_ReadPHYRegister(heth, PHY_ANLPAR, &anlpar) != HAL_OK) ||
+          (HAL_ETH_ReadPHYRegister(heth, PHY_TEST, &phyreg) != HAL_OK))
+      {
+        /* In case of write timeout */
+        err = ETH_ERROR;
+
+        /* Config MAC and DMA */
+        ETH_MACDMAConfig(heth, err);
+
+        /* Set the ETH peripheral state to READY */
+        heth->State = HAL_ETH_STATE_READY;
+
+        /* Return HAL_ERROR */
+        return HAL_ERROR;
+      }
+
+      /* Configure the MAC with the speed and duplex fixed by auto-negotiation */
+      if ((phyreg & PHY_TEST_LINK100) != 0U)
+      {
+        (heth->Init).Speed = ETH_SPEED_100M;
+        (heth->Init).DuplexMode = ((anar & anlpar & PHY_ANLPAR_100FD) != 0U)
+            ? ETH_MODE_FULLDUPLEX : ETH_MODE_HALFDUPLEX;
+      }
+      else if ((phyreg & PHY_TEST_LINK10) != 0U)
+      {
+        (heth->Init).Speed = ETH_SPEED_10M;
+        (heth->Init).DuplexMode = ((anar & anlpar & PHY_ANLPAR_10FD) != 0U)
+            ? ETH_MODE_FULLDUPLEX : ETH_MODE_HALFDUPLEX;
+      }
     }
   }
   else /* AutoNegotiation Disable */

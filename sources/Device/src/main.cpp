@@ -31,6 +31,8 @@ int main()
 
     VCP::Init();
 
+    // HAL_ETH_Init (stm32f4xx_hal_eth.c) изменена под RTL8201BL:
+    // скорость определяется по reg25 (LINK10/LINK100), дуплекс - по ANAR/ANLPAR
     LAN::Init();
 
     FDrive::Init();
